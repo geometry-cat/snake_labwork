@@ -11,5 +11,5 @@ FetchContent_Declare(
 )
 FetchContent_MakeAvailable(raylib)
 
-add_executable(snake_labwork main.c)
+add_executable(snake_labwork src/main.c)
 target_link_libraries(${PROJECT_NAME} PRIVATE raylib)
