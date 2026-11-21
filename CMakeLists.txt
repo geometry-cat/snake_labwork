@@ -12,8 +12,6 @@ FetchContent_Declare(
 FetchContent_MakeAvailable(raylib)
 
 add_executable(snake_labwork src/main.c
-        src/input.c
-        src/include/game_state.h
-        src/include/input.h)
-target_include_directories(${PROJECT_NAME} PRIVATE src/include)
+        src/input.c)
+target_include_directories(${PROJECT_NAME} PRIVATE include)
 target_link_libraries(${PROJECT_NAME} PRIVATE raylib)

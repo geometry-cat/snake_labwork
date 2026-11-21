@@ -2,7 +2,7 @@
 #include <stdlib.h>
 #include <raylib.h>
 #include <stdbool.h>
-#include "include/input.h"
+#include "input.h"
 
 int main(void) {
 
