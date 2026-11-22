@@ -11,6 +11,13 @@ FetchContent_Declare(
 )
 FetchContent_MakeAvailable(raylib)
 
+# Add warnings as errors and extra warnings so that we can spend less time debugging why our code doesn't link
+if(MSVC)
+    add_compile_options("/W4" "/WX")
+else()
+    add_compile_options("-Wall" "-Wextra" "-Werror")
+endif()
+
 add_executable(snake_labwork src/main.c
         src/input.c)
 target_include_directories(${PROJECT_NAME} PRIVATE include)

@@ -21,8 +21,8 @@ int main(void) {
     gs.paused = false;
     gs.display_debug_info = false;
 
-    gs.head_pos.x = 0;
-    gs.head_pos.y = 0;
+    gs.head_pos = (vec2i){0, 0};
+    gs.move_direction = (vec2i){0, 0};
     Vector2 snake_timer = {0.0f, 0.5f};  // x is time passed, y is time per move
 
     InitWindow(screen_width, screen_height, "Snake");
@@ -49,8 +49,8 @@ int main(void) {
         if (!gs.paused) {
             if (snake_timer.x >= snake_timer.y) {
                 // PLACEHOLDER MOVEMENT
-                gs.head_pos.x++;
-                gs.head_pos.y++;
+                gs.head_pos.x += gs.move_direction.x;
+                gs.head_pos.y += gs.move_direction.y;
                 snake_timer.x = 0.0f;
             }
             else {

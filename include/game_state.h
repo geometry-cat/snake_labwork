@@ -13,6 +13,7 @@ typedef struct {
     bool display_debug_info;
     vec2i head_pos;
     // moving_direction, score etc.
+    vec2i move_direction;
 } game_state;
 
 #endif
