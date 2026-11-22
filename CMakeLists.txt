@@ -11,7 +11,15 @@ FetchContent_Declare(
 )
 FetchContent_MakeAvailable(raylib)
 
+# Add warnings as errors and extra warnings so that we can spend less time debugging
+if(MSVC)
+    add_compile_options("/W4" "/WX")
+else()
+    add_compile_options("-Wall" "-Wextra" "-Werror")
+endif()
+
 add_executable(snake_labwork src/main.c
-        src/input.c)
+        src/input.c
+        src/game_state.c)
 target_include_directories(${PROJECT_NAME} PRIVATE include)
 target_link_libraries(${PROJECT_NAME} PRIVATE raylib)

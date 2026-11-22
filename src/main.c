@@ -2,16 +2,23 @@
 #include <stdlib.h>
 #include <raylib.h>
 #include <stdbool.h>
+#include <time.h>
+
 #include "input.h"
+#include "game_state.h"
 
 int main(void) {
+    srand((unsigned int)time(NULL));
 
     // Grid size in cells.
-    int grid_width = 32;
-    int grid_height = 24;
+    // int grid_width = 32;
+    // int grid_height = 24;
+    int grid_width = 8;
+    int grid_height = 6;
 
     // Size of one cell in pixels.
-    int cell_size = 30;
+    // int cell_size = 30;
+    int cell_size = 120;
 
     // Screen size in pixels.
     int screen_width = grid_width * cell_size;
@@ -21,9 +28,23 @@ int main(void) {
     gs.paused = false;
     gs.display_debug_info = false;
 
-    gs.head_pos.x = 0;
-    gs.head_pos.y = 0;
-    Vector2 snake_timer = {0.0f, 0.5f};  // x is time passed, y is time per move
+    gs.head_pos = get_random_position_on_board(grid_width, grid_height);
+    gs.move_direction = (vec2i){0, 0};
+    gs.prev_move_direction = (vec2i){0, 0};
+
+    gs.snake_size = 0;
+    gs.snake_timer = (Vector2){0.0f, 0.25f};  // x is time passed, y is time per move
+
+    // Allocate size for the maximum possible amount of segments
+    gs.snake_body = malloc(grid_height * grid_width * sizeof(vec2i));
+    if (gs.snake_body == NULL) {
+        fprintf(stderr, "ERROR: Couldn't allocate memory for the snake body!\n");
+        // TODO: Make this attempt to exit cleanly
+        exit(-1);  // PANIK
+    }
+
+    gs.apple_pos = (vec2i){-1, -1};
+    gs.apple_pos = get_random_free_position_on_board(&gs, grid_width, grid_height);
 
     InitWindow(screen_width, screen_height, "Snake");
     SetTargetFPS(60);
@@ -47,14 +68,67 @@ int main(void) {
 	
         // Game logic (only ran if the player hasn't paused)
         if (!gs.paused) {
-            if (snake_timer.x >= snake_timer.y) {
-                // PLACEHOLDER MOVEMENT
-                gs.head_pos.x++;
-                gs.head_pos.y++;
-                snake_timer.x = 0.0f;
+            // Snek movement
+            if (gs.snake_timer.x >= gs.snake_timer.y) {
+                // Move the body with the head of the snake
+                for (int i = 1; i < gs.snake_size; i++) {
+                    gs.snake_body[i-1] = gs.snake_body[i];
+                }
+                gs.snake_body[gs.snake_size-1] = gs.head_pos;
+
+                gs.head_pos.x += gs.move_direction.x;
+                gs.head_pos.y += gs.move_direction.y;
+
+                gs.snake_timer.x = 0.0f;
+                gs.prev_move_direction = gs.move_direction;
             }
             else {
-                snake_timer.x += dt;
+                gs.snake_timer.x += dt;
+            }
+
+            // Check if the snek head is out of bounds or not
+            if (gs.head_pos.x < 0
+                || gs.head_pos.y < 0
+                || gs.head_pos.x >= grid_width
+                || gs.head_pos.y >= grid_height) {
+                printf("YOU WENT OUTSIDE THE BOUNDS, YOU DOOFUS!!!\n");
+                exit(0);
+            }
+            
+            // Check for collision with own body
+
+            bool ran_into_own_body = false;
+            for (int i = 1; i < gs.snake_size; i++) {
+                if (vec2i_eq(gs.snake_body[i], gs.head_pos)) {
+                    ran_into_own_body = true;
+                }
+            }
+            
+            if (ran_into_own_body) {
+                printf("YOU LOST!!! YOU RAN INTO YOURSELF! HOW UNFORTUNATE!\n");
+                exit(0);
+            }
+
+            // Check if the snake head ate the apple and act accordingly
+            if (vec2i_eq(gs.head_pos, gs.apple_pos)) {
+                if (gs.snake_size >= grid_width * grid_height) {
+                    fprintf(stderr, "ERROR: Program tried to access the snake_body array out of bounds!\n");
+                    exit(-1);
+                }
+                for (int i = gs.snake_size; i >= 1; i--) {
+                    gs.snake_body[i] = gs.snake_body[i-1];
+                }
+                gs.snake_body[0] = gs.head_pos;
+                gs.snake_size++;
+
+                if (gs.snake_size == grid_height * grid_width) {
+                    printf("YAAAY YOU WON!!!! WIN SCREEN NOT IMPLEMENTED YET THOUGH!!! BUT GOOD JOB EITHER WAY!!!\n");
+                    printf("PS: If the game hadn't exited now, you would've been stuck in an infinite loop! YAAAAY!!!\n");
+                    exit(0);
+                }
+
+                gs.apple_pos = (vec2i){-1, -1};
+                gs.apple_pos = get_random_free_position_on_board(&gs, grid_width, grid_height);
             }
         }
         
@@ -63,16 +137,24 @@ int main(void) {
             ClearBackground(RAYWHITE);
             DrawTexture(grid_outline.texture, 0, 0, WHITE);
 	    
-            // Draw snake
-            // (Only the head for now)
+            // Snake body
+            for (int i = 0; i < gs.snake_size; i++) {
+                DrawRectangle(gs.snake_body[i].x * cell_size, gs.snake_body[i].y * cell_size,
+                          cell_size, cell_size, DARKGREEN);
+            }
+            // Snake head
             DrawRectangle(gs.head_pos.x * cell_size, gs.head_pos.y * cell_size,
                           cell_size, cell_size, BLACK);
+            // Apple
+            DrawRectangle(gs.apple_pos.x * cell_size, gs.apple_pos.y * cell_size,
+                          cell_size, cell_size, RED);
 	    
             // Display debug data
             if (gs.display_debug_info) {
                 int fps = GetFPS();
                 DrawText(TextFormat("FPS: %i", fps), 10, 10, 20, GRAY);
-                DrawText("Press 'p' to pause", 10, 35, 20, GRAY);
+                DrawText(TextFormat("Snake size: %i", gs.snake_size), 10, 35, 20, GRAY);
+                DrawText("Press 'p' to pause", 10, 60, 20, GRAY);
             }
             else {
                 DrawText("Press F5 to display extra info", 10, 10, 20, GRAY);
@@ -90,6 +172,8 @@ int main(void) {
             }
         EndDrawing();
     }
+
+    free(gs.snake_body);
 
     UnloadRenderTexture(grid_outline);
     CloseWindow();
