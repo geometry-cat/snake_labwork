@@ -34,11 +34,23 @@ int main(void) {
 
     gs.snake_size = 0;
     gs.snake_timer = (Vector2){0.0f, 0.25f};  // x is time passed, y is time per move
+    gs.snake_body = NULL;
+
+    gs.move_buffer_sz = 0;
+    gs.move_buffer_cap = 16;
+    gs.move_buffer = NULL;
 
     // Allocate size for the maximum possible amount of segments
     gs.snake_body = malloc(grid_height * grid_width * sizeof(vec2i));
     if (gs.snake_body == NULL) {
         fprintf(stderr, "ERROR: Couldn't allocate memory for the snake body!\n");
+        // TODO: Make this attempt to exit cleanly
+        exit(-1);  // PANIK
+    }
+
+    gs.move_buffer = malloc(gs.move_buffer_cap * sizeof(enum Move));
+    if (gs.move_buffer == NULL) {
+        fprintf(stderr, "ERROR: Couldn't allocate memory for the move buffer!\n");
         // TODO: Make this attempt to exit cleanly
         exit(-1);  // PANIK
     }
@@ -70,6 +82,8 @@ int main(void) {
         if (!gs.paused) {
             // Snek movement
             if (gs.snake_timer.x >= gs.snake_timer.y) {
+                perform_next_move(&gs);
+
                 // Move the body with the head of the snake
                 for (int i = 1; i < gs.snake_size; i++) {
                     gs.snake_body[i-1] = gs.snake_body[i];
@@ -173,6 +187,7 @@ int main(void) {
         EndDrawing();
     }
 
+    free(gs.move_buffer);
     free(gs.snake_body);
 
     UnloadRenderTexture(grid_outline);

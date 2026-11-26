@@ -1,6 +1,6 @@
-#include <stdlib.h>
-
 #include "game_state.h"
+
+#include <stdlib.h>
 
 bool vec2i_eq(vec2i a, vec2i b) {
     return a.x == b.x && a.y == b.y;

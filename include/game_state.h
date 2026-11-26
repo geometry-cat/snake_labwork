@@ -9,6 +9,14 @@ typedef struct vec2i {
     int y;
 } vec2i;
 
+enum Move {
+    NONE = 0,
+    UP = 1,
+    DOWN,
+    LEFT,
+    RIGHT
+};
+
 typedef struct {
     bool paused;
     bool display_debug_info;
@@ -23,6 +31,10 @@ typedef struct {
     vec2i *snake_body;
 
     vec2i apple_pos;
+
+    int move_buffer_sz;
+    int move_buffer_cap;
+    enum Move *move_buffer;
 } game_state;
 
 bool vec2i_eq(vec2i, vec2i);

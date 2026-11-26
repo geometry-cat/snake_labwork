@@ -1,5 +1,20 @@
-#include "game_state.h"
+#include "input.h"
+
+#include <stdio.h>
 #include <raylib.h>
+
+#include "game_state.h"
+
+int add_move_to_buffer(game_state *gs, enum Move m) {
+    if (gs->move_buffer_sz >= gs->move_buffer_cap) {
+        fprintf(stderr, "Warning: move buffer is full!\n");
+        return 1;
+    }
+
+    gs->move_buffer[gs->move_buffer_sz] = m;
+    gs->move_buffer_sz++;
+    return 0;
+}
 
 void handle_input(game_state *gs) {
     if (IsKeyPressed(KEY_P)) {
@@ -9,23 +24,48 @@ void handle_input(game_state *gs) {
         gs->display_debug_info = !gs->display_debug_info; // same idea here
     }
 
-    vec2i next_move_direction = gs->move_direction;
     if (IsKeyPressed(KEY_W) || IsKeyPressed(KEY_UP)) {
-        next_move_direction = (vec2i){0, -1};
+        add_move_to_buffer(gs, UP);
     }
-    if (IsKeyPressed(KEY_S) || IsKeyPressed(KEY_DOWN)) {
-        next_move_direction = (vec2i){0, 1};
+    else if (IsKeyPressed(KEY_S) || IsKeyPressed(KEY_DOWN)) {
+        add_move_to_buffer(gs, DOWN);
     }
-    if (IsKeyPressed(KEY_A) || IsKeyPressed(KEY_LEFT)) {
-        next_move_direction = (vec2i){-1, 0};
+    else if (IsKeyPressed(KEY_A) || IsKeyPressed(KEY_LEFT)) {
+        add_move_to_buffer(gs, LEFT);
     }
-    if (IsKeyPressed(KEY_D) || IsKeyPressed(KEY_RIGHT)) {
-        next_move_direction = (vec2i){1, 0};
+    else if (IsKeyPressed(KEY_D) || IsKeyPressed(KEY_RIGHT)) {
+        add_move_to_buffer(gs, RIGHT);
     }
-    
+}
+
+void perform_next_move(game_state *gs) {
+    vec2i next_move_direction = gs->move_direction;
+
+    for (int i = 0; i < gs->move_buffer_sz; i++) {
+        switch (gs->move_buffer[i]) {
+            case UP:
+                next_move_direction = (vec2i){0, -1};
+                break;
+            case DOWN:
+                next_move_direction = (vec2i){0, 1};
+                break;
+            case LEFT:
+                next_move_direction = (vec2i){-1, 0};
+                break;
+            case RIGHT:
+                next_move_direction = (vec2i){1, 0};
+                break;
+            default:
+                break;
+        }
+    }
+
+    // "Empties" the buffer
+    gs->move_buffer_sz = 0;
+
     // Disallow 180 degree turns
     if (!((next_move_direction.x != 0 && next_move_direction.x == -gs->prev_move_direction.x)
-          || (next_move_direction.y != 0 && next_move_direction.y == -gs->prev_move_direction.y))
+        || (next_move_direction.y != 0 && next_move_direction.y == -gs->prev_move_direction.y))
         || vec2i_eq(gs->prev_move_direction, (vec2i){0, 0})) {
         gs->move_direction = next_move_direction;
     }
