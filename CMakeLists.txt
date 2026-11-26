@@ -24,6 +24,8 @@ endif()
 
 add_executable(snake_labwork src/main.c
         src/input.c
-        src/game_state.c)
+        src/game_state.c
+        include/gui.h
+        src/gui.c)
 target_include_directories(${PROJECT_NAME} PRIVATE include)
 target_link_libraries(${PROJECT_NAME} PRIVATE raylib)

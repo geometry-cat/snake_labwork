@@ -25,6 +25,11 @@ typedef struct {
 } options;
 
 typedef struct {
+    int width;
+    int height;
+} screen_size;
+
+typedef struct {
     bool paused;
     bool display_debug_info;
     // moving_direction, score etc.

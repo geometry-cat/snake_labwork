@@ -7,6 +7,7 @@
 
 #include "input.h"
 #include "game_state.h"
+#include "gui.h"
 
 int main(void) {
     srand((unsigned int)time(NULL));
@@ -26,8 +27,22 @@ int main(void) {
     opt.cell_size = 120;
 
     // Screen size in pixels.
-    int screen_width = opt.grid_width * opt.cell_size;
-    int screen_height = opt.grid_height * opt.cell_size;
+    screen_size sc;
+    sc.width = opt.grid_width * opt.cell_size;
+    sc.height = opt.grid_height * opt.cell_size;
+
+    gui_button b1 = {
+        generate_rectangle(sc, 4, 3),
+        GRAY,
+        "change speed",
+        b1_job
+    };
+    gui_button b2 = {
+        generate_rectangle(sc, 4, 2),
+        GRAY,
+        "change_size",
+        b2_job
+    };
 
     game_state gs;
 
@@ -64,14 +79,14 @@ int main(void) {
     gs.apple_pos = (vec2i){-1, -1};
     gs.apple_pos = get_random_free_position_on_board(&gs, opt.grid_width, opt.grid_height);
 
-    InitWindow(screen_width, screen_height, "Snake");
+    InitWindow(sc.width, sc.height, "Snake");
     SetTargetFPS(60);
 
     // Makes texture for the square grid.
-    RenderTexture2D grid_outline = LoadRenderTexture(screen_width, screen_height);
+    RenderTexture2D grid_outline = LoadRenderTexture(sc.width, sc.height);
     BeginTextureMode(grid_outline);
-        for (int y = 0; y < screen_height; y += opt.cell_size) {
-            for (int x = 0; x < screen_width; x += opt.cell_size) {
+        for (int y = 0; y < sc.height; y += opt.cell_size) {
+            for (int x = 0; x < sc.width; x += opt.cell_size) {
                 DrawRectangleLines(x, y, opt.cell_size, opt.cell_size, LIGHTGRAY);
             }
         }
@@ -187,45 +202,20 @@ int main(void) {
             if (gs.paused) {
                 int font_size = 140;
                 int text_width = MeasureText("PAUSED", font_size);
-                DrawRectangle(0, 0, screen_width, screen_height, (Color){255,255,255,128});
+                DrawRectangle(0, 0, sc.width, sc.height, (Color){255,255,255,128});
                 DrawText("PAUSED",
-                         (screen_width - text_width) / 2,
-                         (screen_height - font_size) / 12,
+                         (sc.width - text_width) / 2,
+                         (sc.height - font_size) / 12,
                          font_size,
                          BLACK);
-                DrawRectangle(screen_width / 4,
-                              screen_height / 3,
-                              screen_width / 2,
-                              80,
-                              BLACK
-                              );
-                DrawRectangle(screen_width / 4,
-                              screen_height / 2,
-                              screen_width / 2,
-                              80,
-                              BLACK
-                              );
-                int mouse_x = GetMouseX();
-                int mouse_y = GetMouseY();
-                if (mouse_x > screen_width / 4 && mouse_x < 3 * screen_width / 4 &&
-                    mouse_y > screen_height / 3 && mouse_y < screen_height / 3 + 80
-                   ) {
-                    if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT)) {
-                        opt.time_per_move = 0.1f;
-                        gs.snake_timer.y = opt.time_per_move;
-                    }
+                draw_button(b1);
+                draw_button(b2);
+                if (is_pointed_at(b1) && IsMouseButtonPressed(MOUSE_BUTTON_LEFT)) {
+                    b1_job(&gs, &opt);
                 }
-                if (mouse_x > screen_width / 4 && mouse_x < 3 * screen_width / 4 &&
-                    mouse_y > screen_height / 2 && mouse_y < screen_height / 2 + 80
-                   ) {
-                    if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT)) {
-                        opt.grid_width++;
-                        opt.grid_height++;
-                        screen_width += opt.cell_size;
-                        screen_height += opt.cell_size;
-                        SetWindowSize(screen_width, screen_height);
-                    }
-                   }
+                if (is_pointed_at(b2) && IsMouseButtonPressed(MOUSE_BUTTON_LEFT)) {
+                    b2_job(&opt, &sc);
+                }
             }
         EndDrawing();
         is_drawing = false;
