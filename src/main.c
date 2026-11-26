@@ -17,32 +17,16 @@ int main(void) {
     bool is_drawing = false;
 
     // Grid size in cells.
-    // int grid_width = 32;
-    // int grid_height = 24;
     opt.grid_width = 8;
     opt.grid_height = 6;
 
     // Size of one cell in pixels.
-    // int cell_size = 30;
     opt.cell_size = 120;
 
     // Screen size in pixels.
     screen_size sc;
     sc.width = opt.grid_width * opt.cell_size;
     sc.height = opt.grid_height * opt.cell_size;
-
-    gui_button b1 = {
-        generate_rectangle(sc, 4, 3),
-        GRAY,
-        "change speed",
-        b1_job
-    };
-    gui_button b2 = {
-        generate_rectangle(sc, 4, 2),
-        GRAY,
-        "change_size",
-        b2_job
-    };
 
     game_state gs;
 
@@ -81,6 +65,20 @@ int main(void) {
 
     InitWindow(sc.width, sc.height, "Snake");
     SetTargetFPS(60);
+
+    // Initializes buttons
+    gui_button b1 = {
+        generate_rectangle(sc, 4, 3),
+        GRAY,
+        "change speed",
+        b1_job
+    };
+    gui_button b2 = {
+        generate_rectangle(sc, 4, 2),
+        GRAY,
+        "change size",
+        b2_job
+    };
 
     // Makes texture for the square grid.
     RenderTexture2D grid_outline = LoadRenderTexture(sc.width, sc.height);
@@ -215,6 +213,15 @@ int main(void) {
                 }
                 if (is_pointed_at(b2) && IsMouseButtonPressed(MOUSE_BUTTON_LEFT)) {
                     b2_job(&opt, &sc);
+                    UnloadRenderTexture(grid_outline);
+                    grid_outline = LoadRenderTexture(sc.width, sc.height);
+                    BeginTextureMode(grid_outline);
+                    for (int y = 0; y < sc.height; y += opt.cell_size) {
+                        for (int x = 0; x < sc.width; x += opt.cell_size) {
+                            DrawRectangleLines(x, y, opt.cell_size, opt.cell_size, LIGHTGRAY);
+                        }
+                    }
+                    EndTextureMode();
                 }
             }
         EndDrawing();

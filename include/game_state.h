@@ -32,7 +32,7 @@ typedef struct {
 typedef struct {
     bool paused;
     bool display_debug_info;
-    // moving_direction, score etc.
+
 
     // Maybe move these to a separate struct later on?
     vec2i head_pos;
