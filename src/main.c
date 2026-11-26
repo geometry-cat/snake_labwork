@@ -10,33 +10,37 @@
 int main(void) {
     srand((unsigned int)time(NULL));
 
+    options opt;
+
     // Grid size in cells.
     // int grid_width = 32;
     // int grid_height = 24;
-    int grid_width = 8;
-    int grid_height = 6;
+    opt.grid_width = 8;
+    opt.grid_height = 6;
 
     // Size of one cell in pixels.
     // int cell_size = 30;
-    int cell_size = 120;
+    opt.cell_size = 120;
 
     // Screen size in pixels.
-    int screen_width = grid_width * cell_size;
-    int screen_height = grid_height * cell_size;
+    int screen_width = opt.grid_width * opt.cell_size;
+    int screen_height = opt.grid_height * opt.cell_size;
 
     game_state gs;
+
     gs.paused = false;
     gs.display_debug_info = false;
 
-    gs.head_pos = get_random_position_on_board(grid_width, grid_height);
+    gs.head_pos = get_random_position_on_board(opt.grid_width, opt.grid_height);
     gs.move_direction = (vec2i){0, 0};
     gs.prev_move_direction = (vec2i){0, 0};
 
     gs.snake_size = 0;
-    gs.snake_timer = (Vector2){0.0f, 0.25f};  // x is time passed, y is time per move
+    opt.time_per_move = 0.25f;
+    gs.snake_timer = (Vector2){0.0f, opt.time_per_move};  // x is time passed, y is time per move
 
     // Allocate size for the maximum possible amount of segments
-    gs.snake_body = malloc(grid_height * grid_width * sizeof(vec2i));
+    gs.snake_body = malloc(opt.grid_height * opt.grid_width * sizeof(vec2i));
     if (gs.snake_body == NULL) {
         fprintf(stderr, "ERROR: Couldn't allocate memory for the snake body!\n");
         // TODO: Make this attempt to exit cleanly
@@ -44,7 +48,7 @@ int main(void) {
     }
 
     gs.apple_pos = (vec2i){-1, -1};
-    gs.apple_pos = get_random_free_position_on_board(&gs, grid_width, grid_height);
+    gs.apple_pos = get_random_free_position_on_board(&gs, opt.grid_width, opt.grid_height);
 
     InitWindow(screen_width, screen_height, "Snake");
     SetTargetFPS(60);
@@ -52,9 +56,9 @@ int main(void) {
     // Makes texture for the square grid.
     RenderTexture2D grid_outline = LoadRenderTexture(screen_width, screen_height);
     BeginTextureMode(grid_outline);
-        for (int y = 0; y < screen_height; y += cell_size) {
-            for (int x = 0; x < screen_width; x += cell_size) {
-                DrawRectangleLines(x, y, cell_size, cell_size, LIGHTGRAY);
+        for (int y = 0; y < screen_height; y += opt.cell_size) {
+            for (int x = 0; x < screen_width; x += opt.cell_size) {
+                DrawRectangleLines(x, y, opt.cell_size, opt.cell_size, LIGHTGRAY);
             }
         }
     EndTextureMode();
@@ -89,8 +93,8 @@ int main(void) {
             // Check if the snek head is out of bounds or not
             if (gs.head_pos.x < 0
                 || gs.head_pos.y < 0
-                || gs.head_pos.x >= grid_width
-                || gs.head_pos.y >= grid_height) {
+                || gs.head_pos.x >= opt.grid_width
+                || gs.head_pos.y >= opt.grid_height) {
                 printf("YOU WENT OUTSIDE THE BOUNDS, YOU DOOFUS!!!\n");
                 exit(0);
             }
@@ -111,7 +115,7 @@ int main(void) {
 
             // Check if the snake head ate the apple and act accordingly
             if (vec2i_eq(gs.head_pos, gs.apple_pos)) {
-                if (gs.snake_size >= grid_width * grid_height) {
+                if (gs.snake_size >= opt.grid_width * opt.grid_height) {
                     fprintf(stderr, "ERROR: Program tried to access the snake_body array out of bounds!\n");
                     exit(-1);
                 }
@@ -121,14 +125,14 @@ int main(void) {
                 gs.snake_body[0] = gs.head_pos;
                 gs.snake_size++;
 
-                if (gs.snake_size == grid_height * grid_width) {
+                if (gs.snake_size == opt.grid_height * opt.grid_width) {
                     printf("YAAAY YOU WON!!!! WIN SCREEN NOT IMPLEMENTED YET THOUGH!!! BUT GOOD JOB EITHER WAY!!!\n");
                     printf("PS: If the game hadn't exited now, you would've been stuck in an infinite loop! YAAAAY!!!\n");
                     exit(0);
                 }
 
                 gs.apple_pos = (vec2i){-1, -1};
-                gs.apple_pos = get_random_free_position_on_board(&gs, grid_width, grid_height);
+                gs.apple_pos = get_random_free_position_on_board(&gs, opt.grid_width, opt.grid_height);
             }
         }
         
@@ -139,15 +143,15 @@ int main(void) {
 	    
             // Snake body
             for (int i = 0; i < gs.snake_size; i++) {
-                DrawRectangle(gs.snake_body[i].x * cell_size, gs.snake_body[i].y * cell_size,
-                          cell_size, cell_size, DARKGREEN);
+                DrawRectangle(gs.snake_body[i].x * opt.cell_size, gs.snake_body[i].y * opt.cell_size,
+                          opt.cell_size, opt.cell_size, DARKGREEN);
             }
             // Snake head
-            DrawRectangle(gs.head_pos.x * cell_size, gs.head_pos.y * cell_size,
-                          cell_size, cell_size, BLACK);
+            DrawRectangle(gs.head_pos.x * opt.cell_size, gs.head_pos.y * opt.cell_size,
+                         opt.cell_size, opt.cell_size, BLACK);
             // Apple
-            DrawRectangle(gs.apple_pos.x * cell_size, gs.apple_pos.y * cell_size,
-                          cell_size, cell_size, RED);
+            DrawRectangle(gs.apple_pos.x * opt.cell_size, gs.apple_pos.y * opt.cell_size,
+                          opt.cell_size, opt.cell_size, RED);
 	    
             // Display debug data
             if (gs.display_debug_info) {
@@ -162,13 +166,47 @@ int main(void) {
             
             // Display whether the game is paused
             if (gs.paused) {
-                int font_size = 160;
+                int font_size = 140;
                 int text_width = MeasureText("PAUSED", font_size);
+                DrawRectangle(0, 0, screen_width, screen_height, (Color){255,255,255,128});
                 DrawText("PAUSED",
                          (screen_width - text_width) / 2,
-                         (screen_height - font_size) / 2,
+                         (screen_height - font_size) / 12,
                          font_size,
                          BLACK);
+                DrawRectangle(screen_width / 4,
+                              screen_height / 3,
+                              screen_width / 2,
+                              80,
+                              BLACK
+                              );
+                DrawRectangle(screen_width / 4,
+                              screen_height / 2,
+                              screen_width / 2,
+                              80,
+                              BLACK
+                              );
+                int mouse_x = GetMouseX();
+                int mouse_y = GetMouseY();
+                if (mouse_x > screen_width / 4 && mouse_x < 3 * screen_width / 4 &&
+                    mouse_y > screen_height / 3 && mouse_y < screen_height / 3 + 80
+                   ) {
+                    if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT)) {
+                        opt.time_per_move = 0.1f;
+                        gs.snake_timer.y = opt.time_per_move;
+                    }
+                }
+                if (mouse_x > screen_width / 4 && mouse_x < 3 * screen_width / 4 &&
+                    mouse_y > screen_height / 2 && mouse_y < screen_height / 2 + 80
+                   ) {
+                    if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT)) {
+                        opt.grid_width++;
+                        opt.grid_height++;
+                        screen_width += opt.cell_size;
+                        screen_height += opt.cell_size;
+                        SetWindowSize(screen_width, screen_height);
+                    }
+                   }
             }
         EndDrawing();
     }

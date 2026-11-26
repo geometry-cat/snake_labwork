@@ -4,10 +4,17 @@
 #include <stdbool.h>
 #include <raylib.h>
 
-typedef struct vec2i {
+typedef struct {
     int x;
     int y;
 } vec2i;
+
+typedef struct {
+    int grid_width;
+    int grid_height;
+    int cell_size;
+    float time_per_move;
+} options;
 
 typedef struct {
     bool paused;
