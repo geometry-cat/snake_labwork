@@ -3,12 +3,15 @@
 #include <raylib.h>
 #include <stdbool.h>
 #include <time.h>
+#include <assert.h>
 
 #include "input.h"
 #include "game_state.h"
 
 int main(void) {
     srand((unsigned int)time(NULL));
+
+    bool is_drawing = false;
 
     // Grid size in cells.
     // int grid_width = 32;
@@ -86,7 +89,9 @@ int main(void) {
                 for (int i = 1; i < gs.snake_size; i++) {
                     gs.snake_body[i-1] = gs.snake_body[i];
                 }
-                gs.snake_body[gs.snake_size-1] = gs.head_pos;
+                if (gs.snake_size >= 1) {
+                    gs.snake_body[gs.snake_size-1] = gs.head_pos;
+                }
 
                 gs.head_pos.x += gs.move_direction.x;
                 gs.head_pos.y += gs.move_direction.y;
@@ -146,6 +151,7 @@ int main(void) {
         
         // Draw graphics
         BeginDrawing();
+        is_drawing = true;
             ClearBackground(RAYWHITE);
             DrawTexture(grid_outline.texture, 0, 0, WHITE);
 	    
@@ -183,9 +189,12 @@ int main(void) {
                          BLACK);
             }
         EndDrawing();
+        is_drawing = false;
     }
 
 cleanup:
+    assert(!is_drawing);
+
     free(gs.move_buffer);
     free(gs.snake_body);
 
