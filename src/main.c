@@ -44,15 +44,13 @@ int main(void) {
     gs.snake_body = malloc(grid_height * grid_width * sizeof(vec2i));
     if (gs.snake_body == NULL) {
         fprintf(stderr, "ERROR: Couldn't allocate memory for the snake body!\n");
-        // TODO: Make this attempt to exit cleanly
-        exit(-1);  // PANIK
+        goto cleanup;
     }
 
     gs.move_buffer = malloc(gs.move_buffer_cap * sizeof(enum Move));
     if (gs.move_buffer == NULL) {
         fprintf(stderr, "ERROR: Couldn't allocate memory for the move buffer!\n");
-        // TODO: Make this attempt to exit cleanly
-        exit(-1);  // PANIK
+        goto cleanup;
     }
 
     gs.apple_pos = (vec2i){-1, -1};
@@ -106,7 +104,7 @@ int main(void) {
                 || gs.head_pos.x >= grid_width
                 || gs.head_pos.y >= grid_height) {
                 printf("YOU WENT OUTSIDE THE BOUNDS, YOU DOOFUS!!!\n");
-                exit(0);
+                goto cleanup;  // Maybe just break?
             }
             
             // Check for collision with own body
@@ -120,14 +118,14 @@ int main(void) {
             
             if (ran_into_own_body) {
                 printf("YOU LOST!!! YOU RAN INTO YOURSELF! HOW UNFORTUNATE!\n");
-                exit(0);
+                goto cleanup;  // Maybe just break?
             }
 
             // Check if the snake head ate the apple and act accordingly
             if (vec2i_eq(gs.head_pos, gs.apple_pos)) {
                 if (gs.snake_size >= grid_width * grid_height) {
                     fprintf(stderr, "ERROR: Program tried to access the snake_body array out of bounds!\n");
-                    exit(-1);
+                    goto cleanup;
                 }
                 for (int i = gs.snake_size; i >= 1; i--) {
                     gs.snake_body[i] = gs.snake_body[i-1];
@@ -138,7 +136,7 @@ int main(void) {
                 if (gs.snake_size == grid_height * grid_width) {
                     printf("YAAAY YOU WON!!!! WIN SCREEN NOT IMPLEMENTED YET THOUGH!!! BUT GOOD JOB EITHER WAY!!!\n");
                     printf("PS: If the game hadn't exited now, you would've been stuck in an infinite loop! YAAAAY!!!\n");
-                    exit(0);
+                    goto cleanup;
                 }
 
                 gs.apple_pos = (vec2i){-1, -1};
@@ -187,6 +185,7 @@ int main(void) {
         EndDrawing();
     }
 
+cleanup:
     free(gs.move_buffer);
     free(gs.snake_body);
 
