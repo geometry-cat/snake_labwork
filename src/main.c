@@ -3,6 +3,7 @@
 #include <raylib.h>
 #include <stdbool.h>
 #include <time.h>
+#include <assert.h>
 
 #include "input.h"
 #include "game_state.h"
@@ -11,6 +12,8 @@ int main(void) {
     srand((unsigned int)time(NULL));
 
     options opt;
+
+    bool is_drawing = false;
 
     // Grid size in cells.
     // int grid_width = 32;
@@ -37,14 +40,25 @@ int main(void) {
 
     gs.snake_size = 0;
     opt.time_per_move = 0.25f;
+
     gs.snake_timer = (Vector2){0.0f, opt.time_per_move};  // x is time passed, y is time per move
+    gs.snake_body = NULL;
+
+    gs.move_buffer_sz = 0;
+    gs.move_buffer_cap = 16;
+    gs.move_buffer = NULL;
 
     // Allocate size for the maximum possible amount of segments
     gs.snake_body = malloc(opt.grid_height * opt.grid_width * sizeof(vec2i));
     if (gs.snake_body == NULL) {
         fprintf(stderr, "ERROR: Couldn't allocate memory for the snake body!\n");
-        // TODO: Make this attempt to exit cleanly
-        exit(-1);  // PANIK
+        goto cleanup;
+    }
+
+    gs.move_buffer = malloc(gs.move_buffer_cap * sizeof(enum Move));
+    if (gs.move_buffer == NULL) {
+        fprintf(stderr, "ERROR: Couldn't allocate memory for the move buffer!\n");
+        goto cleanup;
     }
 
     gs.apple_pos = (vec2i){-1, -1};
@@ -74,11 +88,15 @@ int main(void) {
         if (!gs.paused) {
             // Snek movement
             if (gs.snake_timer.x >= gs.snake_timer.y) {
+                perform_next_move(&gs);
+
                 // Move the body with the head of the snake
                 for (int i = 1; i < gs.snake_size; i++) {
                     gs.snake_body[i-1] = gs.snake_body[i];
                 }
-                gs.snake_body[gs.snake_size-1] = gs.head_pos;
+                if (gs.snake_size >= 1) {
+                    gs.snake_body[gs.snake_size-1] = gs.head_pos;
+                }
 
                 gs.head_pos.x += gs.move_direction.x;
                 gs.head_pos.y += gs.move_direction.y;
@@ -96,7 +114,7 @@ int main(void) {
                 || gs.head_pos.x >= opt.grid_width
                 || gs.head_pos.y >= opt.grid_height) {
                 printf("YOU WENT OUTSIDE THE BOUNDS, YOU DOOFUS!!!\n");
-                exit(0);
+                goto cleanup;  // Maybe just break?
             }
             
             // Check for collision with own body
@@ -110,14 +128,14 @@ int main(void) {
             
             if (ran_into_own_body) {
                 printf("YOU LOST!!! YOU RAN INTO YOURSELF! HOW UNFORTUNATE!\n");
-                exit(0);
+                goto cleanup;  // Maybe just break?
             }
 
             // Check if the snake head ate the apple and act accordingly
             if (vec2i_eq(gs.head_pos, gs.apple_pos)) {
                 if (gs.snake_size >= opt.grid_width * opt.grid_height) {
                     fprintf(stderr, "ERROR: Program tried to access the snake_body array out of bounds!\n");
-                    exit(-1);
+                    goto cleanup;
                 }
                 for (int i = gs.snake_size; i >= 1; i--) {
                     gs.snake_body[i] = gs.snake_body[i-1];
@@ -128,7 +146,7 @@ int main(void) {
                 if (gs.snake_size == opt.grid_height * opt.grid_width) {
                     printf("YAAAY YOU WON!!!! WIN SCREEN NOT IMPLEMENTED YET THOUGH!!! BUT GOOD JOB EITHER WAY!!!\n");
                     printf("PS: If the game hadn't exited now, you would've been stuck in an infinite loop! YAAAAY!!!\n");
-                    exit(0);
+                    goto cleanup;
                 }
 
                 gs.apple_pos = (vec2i){-1, -1};
@@ -138,6 +156,7 @@ int main(void) {
         
         // Draw graphics
         BeginDrawing();
+        is_drawing = true;
             ClearBackground(RAYWHITE);
             DrawTexture(grid_outline.texture, 0, 0, WHITE);
 	    
@@ -209,8 +228,13 @@ int main(void) {
                    }
             }
         EndDrawing();
+        is_drawing = false;
     }
 
+cleanup:
+    assert(!is_drawing);
+
+    free(gs.move_buffer);
     free(gs.snake_body);
 
     UnloadRenderTexture(grid_outline);

@@ -1,6 +1,7 @@
 # CLion & CMake build directories
 cmake-build-*/
 build/
+build-debug/
 
 # JetBrains IDE settings
 .idea/
