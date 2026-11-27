@@ -213,6 +213,7 @@ int main(void) {
                 }
                 if (is_pointed_at(b2) && IsMouseButtonPressed(MOUSE_BUTTON_LEFT)) {
                     b2_job(&opt, &sc);
+                    gs.snake_body = realloc(gs.snake_body, opt.grid_height * opt.grid_width * sizeof(vec2i));
                     UnloadRenderTexture(grid_outline);
                     grid_outline = LoadRenderTexture(sc.width, sc.height);
                     BeginTextureMode(grid_outline);
