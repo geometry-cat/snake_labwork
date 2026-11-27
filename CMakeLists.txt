@@ -16,7 +16,7 @@ if(MSVC)
     add_compile_options("/W4" "/WX")
 else()
     add_compile_options("-Wall" "-Wextra" "-Werror")
-    if(CMAKE_BUILD_TYPE STREQUAL "Debug")  # Enable address sanitizer
+    if(CMAKE_BUILD_TYPE STREQUAL "Debug" AND NOT MINGW)  # Enable address sanitizer
         add_compile_options(-fsanitize=address -fno-omit-frame-pointer)
         add_link_options(-fsanitize=address)
     endif()
@@ -24,6 +24,8 @@ endif()
 
 add_executable(snake_labwork src/main.c
         src/input.c
-        src/game_state.c)
+        src/game_state.c
+        include/gui.h
+        src/gui.c)
 target_include_directories(${PROJECT_NAME} PRIVATE include)
 target_link_libraries(${PROJECT_NAME} PRIVATE raylib)

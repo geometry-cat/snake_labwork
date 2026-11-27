@@ -4,7 +4,7 @@
 #include <stdbool.h>
 #include <raylib.h>
 
-typedef struct vec2i {
+typedef struct {
     int x;
     int y;
 } vec2i;
@@ -18,9 +18,21 @@ enum Move {
 };
 
 typedef struct {
+    int grid_width;
+    int grid_height;
+    int cell_size;
+    float time_per_move;
+} options;
+
+typedef struct {
+    int width;
+    int height;
+} screen_size;
+
+typedef struct {
     bool paused;
     bool display_debug_info;
-    // moving_direction, score etc.
+
 
     // Maybe move these to a separate struct later on?
     vec2i head_pos;
