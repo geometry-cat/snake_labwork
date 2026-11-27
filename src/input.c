@@ -39,7 +39,7 @@ void handle_input(game_state *gs) {
 }
 
 void perform_next_move(game_state *gs) {
-    vec2i next_move_direction = gs->move_direction;
+    vec2i next_move_direction = gs->player.move_direction;
 
     for (int i = 0; i < gs->move_buffer_sz; i++) {
         switch (gs->move_buffer[i]) {
@@ -64,9 +64,9 @@ void perform_next_move(game_state *gs) {
     gs->move_buffer_sz = 0;
 
     // Disallow 180 degree turns
-    if (!((next_move_direction.x != 0 && next_move_direction.x == -gs->prev_move_direction.x)
-        || (next_move_direction.y != 0 && next_move_direction.y == -gs->prev_move_direction.y))
-        || vec2i_eq(gs->prev_move_direction, (vec2i){0, 0})) {
-        gs->move_direction = next_move_direction;
+    if (!((next_move_direction.x != 0 && next_move_direction.x == -gs->player.prev_move_direction.x)
+        || (next_move_direction.y != 0 && next_move_direction.y == -gs->player.prev_move_direction.y))
+        || vec2i_eq(gs->player.prev_move_direction, (vec2i){0, 0})) {
+        gs->player.move_direction = next_move_direction;
     }
 }

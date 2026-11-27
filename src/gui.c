@@ -33,15 +33,15 @@ bool is_pointed_at(gui_button btn) {
     return false;
 }
 
-void b1_job(game_state *gs, options *opt) {
-    opt->time_per_move = 0.1f;
-    gs->snake_timer.y = opt->time_per_move;
+void b1_job(game_state *gs) {
+    gs->options.time_per_move = 0.1f;
+    gs->player.snake_timer.y = gs->options.time_per_move;
 }
 
-void b2_job(options *opt, screen_size *sc) {
-    opt->grid_width++;
-    opt->grid_height++;
-    sc->width += opt->cell_size;
-    sc->height += opt->cell_size;
-    SetWindowSize(sc->width, sc->height);
+void b2_job(game_state *gs) {
+    gs->options.grid_width++;
+    gs->options.grid_height++;
+    gs->screen_size.width += gs->options.cell_size;
+    gs->screen_size.height += gs->options.cell_size;
+    SetWindowSize(gs->screen_size.width, gs->screen_size.height);
 }
