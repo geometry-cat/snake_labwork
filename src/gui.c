@@ -12,10 +12,10 @@ Rectangle generate_rectangle(screen_size sc, float x_ratio, float y_ratio) {
 void draw_button(gui_button btn) {
     DrawRectangleRec(btn.rectangle, btn.color);
     int font_size = 40;
-    // int text_width = MeasureText(btn.text, font_size);
+    int text_width = MeasureText(btn.text, font_size);
     DrawText(btn.text,
-         (int)btn.rectangle.x,
-         (int)btn.rectangle.y,
+         (int)btn.rectangle.x + ((int)btn.rectangle.width - text_width) / 2,
+         (int)btn.rectangle.y + ((int)btn.rectangle.height - font_size) / 2,
          font_size,
          BLACK);
 }
