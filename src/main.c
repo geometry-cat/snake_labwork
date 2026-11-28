@@ -91,15 +91,8 @@ int main(void) {
     };
 
     // Makes texture for the square grid.
-    RenderTexture2D grid_outline = LoadRenderTexture(sc->width, sc->height);
-    BeginTextureMode(grid_outline);
-        ClearBackground(BLANK);
-        for (int y = 0; y < sc->height; y += opt->cell_size) {
-            for (int x = 0; x < sc->width; x += opt->cell_size) {
-                DrawRectangleLines(x, y, opt->cell_size, opt->cell_size, LIGHTGRAY);
-            }
-        }
-    EndTextureMode();
+    RenderTexture2D grid_outline = {0};
+    grid_outline_render(&gs, &grid_outline);
 
     // Main game loop
     while (!WindowShouldClose()) {
@@ -238,16 +231,7 @@ int main(void) {
                     b[1].rectangle = generate_rectangle(*sc, 4, 2);
                     b[2].rectangle = generate_rectangle(*sc, 4, 1.5f);
 
-                    UnloadRenderTexture(grid_outline);
-                    grid_outline = LoadRenderTexture(sc->width, sc->height);
-                    BeginTextureMode(grid_outline);
-                        ClearBackground(BLANK);
-                        for (int y = 0; y < sc->height; y += opt->cell_size) {
-                            for (int x = 0; x < sc->width; x += opt->cell_size) {
-                                DrawRectangleLines(x, y, opt->cell_size, opt->cell_size, LIGHTGRAY);
-                            }
-                        }
-                    EndTextureMode();
+                    grid_outline_render(&gs, &grid_outline);
                 }
                 if (is_pointed_at(b[2]) && IsMouseButtonPressed(MOUSE_BUTTON_LEFT)) {
                     b[2].do_job(&gs);
@@ -256,16 +240,7 @@ int main(void) {
                     b[1].rectangle = generate_rectangle(*sc, 4, 2);
                     b[2].rectangle = generate_rectangle(*sc, 4, 1.5f);
 
-                    UnloadRenderTexture(grid_outline);
-                    grid_outline = LoadRenderTexture(sc->width, sc->height);
-                    BeginTextureMode(grid_outline);
-                    ClearBackground(BLANK);
-                        for (int y = 0; y < sc->height; y += opt->cell_size) {
-                            for (int x = 0; x < sc->width; x += opt->cell_size) {
-                                DrawRectangleLines(x, y, opt->cell_size, opt->cell_size, LIGHTGRAY);
-                            }
-                        }
-                    EndTextureMode();
+                    grid_outline_render(&gs, &grid_outline);
                 }
             }
         EndDrawing();

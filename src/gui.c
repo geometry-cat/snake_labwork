@@ -38,6 +38,19 @@ bool is_pointed_at(gui_button btn) {
     return false;
 }
 
+void grid_outline_render(game_state *gs, RenderTexture2D *grid_outline) {
+    UnloadRenderTexture(*grid_outline);
+    *grid_outline = LoadRenderTexture(gs->screen_size.width, gs->screen_size.height);
+    BeginTextureMode(*grid_outline);
+    ClearBackground(BLANK);
+    for (int y = 0; y < gs->screen_size.height; y += gs->options.cell_size) {
+        for (int x = 0; x < gs->screen_size.width; x += gs->options.cell_size) {
+            DrawRectangleLines(x, y, gs->options.cell_size, gs->options.cell_size, LIGHTGRAY);
+        }
+    }
+    EndTextureMode();
+}
+
 void b0_job(game_state *gs) {
     gs->options.time_per_move = 0.1f;
     gs->player.snake_timer.y = gs->options.time_per_move;
