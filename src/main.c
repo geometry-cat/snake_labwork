@@ -28,10 +28,8 @@ int main(void) {
     opt->cell_size = 120;
 
     // Screen size in pixels.
-
     sc->width = opt->grid_width * opt->cell_size;
     sc->height = opt->grid_height * opt->cell_size;
-
 
     gs.paused = false;
     gs.display_debug_info = false;
@@ -70,22 +68,32 @@ int main(void) {
     SetTargetFPS(60);
 
     // Initializes buttons
-    gui_button b1 = {
+
+    gui_button *b = malloc(3 * sizeof(gui_button));
+
+    b[0] = (gui_button){
         generate_rectangle(*sc, 4, 3),
         GRAY,
         "change speed",
-        b1_job
+        b0_job
     };
-    gui_button b2 = {
+    b[1] = (gui_button){
         generate_rectangle(*sc, 4, 2),
         GRAY,
         "change size",
+        b1_job
+    };
+    b[2] = (gui_button){
+        generate_rectangle(*sc, 4, 1.5f),
+        GRAY,
+        "restart",
         b2_job
     };
 
     // Makes texture for the square grid.
     RenderTexture2D grid_outline = LoadRenderTexture(sc->width, sc->height);
     BeginTextureMode(grid_outline);
+        ClearBackground(BLANK);
         for (int y = 0; y < sc->height; y += opt->cell_size) {
             for (int x = 0; x < sc->width; x += opt->cell_size) {
                 DrawRectangleLines(x, y, opt->cell_size, opt->cell_size, LIGHTGRAY);
@@ -209,24 +217,54 @@ int main(void) {
                          (sc->height - font_size) / 12,
                          font_size,
                          BLACK);
-                draw_button(b1);
-                draw_button(b2);
-                if (is_pointed_at(b1) && IsMouseButtonPressed(MOUSE_BUTTON_LEFT)) {
-                    b1.do_job(&gs);
+                draw_button(b[0]);
+                draw_button(b[1]);
+                draw_button(b[2]);
+                if (is_pointed_at(b[0]) && IsMouseButtonPressed(MOUSE_BUTTON_LEFT)) {
+                    b[0].do_job(&gs);
                 }
-                if (is_pointed_at(b2) && IsMouseButtonPressed(MOUSE_BUTTON_LEFT)) {
-                    b2.do_job(&gs);
-                    plr->snake_body = realloc(plr->snake_body, opt->grid_height * opt->grid_width * sizeof(vec2i));
-                    b1.rectangle = generate_rectangle(*sc, 4, 3);
-                    b2.rectangle = generate_rectangle(*sc, 4, 2);
+                if (is_pointed_at(b[1]) && IsMouseButtonPressed(MOUSE_BUTTON_LEFT)) {
+                    b[1].do_job(&gs);
+
+                    vec2i *temp = realloc(plr->snake_body, opt->grid_height * opt->grid_width * sizeof(vec2i));
+                    if (temp == NULL) {
+                        free(temp);
+                        fprintf(stderr, "ERROR: realloc failed to allocate memory.\n");
+                        goto cleanup;
+                    }
+                    plr->snake_body = temp;
+
+                    b[0].rectangle = generate_rectangle(*sc, 4, 3);
+                    b[1].rectangle = generate_rectangle(*sc, 4, 2);
+                    b[2].rectangle = generate_rectangle(*sc, 4, 1.5f);
+
                     UnloadRenderTexture(grid_outline);
                     grid_outline = LoadRenderTexture(sc->width, sc->height);
                     BeginTextureMode(grid_outline);
-                    for (int y = 0; y < sc->height; y += opt->cell_size) {
-                        for (int x = 0; x < sc->width; x += opt->cell_size) {
-                            DrawRectangleLines(x, y, opt->cell_size, opt->cell_size, LIGHTGRAY);
+                        ClearBackground(BLANK);
+                        for (int y = 0; y < sc->height; y += opt->cell_size) {
+                            for (int x = 0; x < sc->width; x += opt->cell_size) {
+                                DrawRectangleLines(x, y, opt->cell_size, opt->cell_size, LIGHTGRAY);
+                            }
                         }
-                    }
+                    EndTextureMode();
+                }
+                if (is_pointed_at(b[2]) && IsMouseButtonPressed(MOUSE_BUTTON_LEFT)) {
+                    b[2].do_job(&gs);
+
+                    b[0].rectangle = generate_rectangle(*sc, 4, 3);
+                    b[1].rectangle = generate_rectangle(*sc, 4, 2);
+                    b[2].rectangle = generate_rectangle(*sc, 4, 1.5f);
+
+                    UnloadRenderTexture(grid_outline);
+                    grid_outline = LoadRenderTexture(sc->width, sc->height);
+                    BeginTextureMode(grid_outline);
+                    ClearBackground(BLANK);
+                        for (int y = 0; y < sc->height; y += opt->cell_size) {
+                            for (int x = 0; x < sc->width; x += opt->cell_size) {
+                                DrawRectangleLines(x, y, opt->cell_size, opt->cell_size, LIGHTGRAY);
+                            }
+                        }
                     EndTextureMode();
                 }
             }
