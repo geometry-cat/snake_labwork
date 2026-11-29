@@ -173,7 +173,7 @@ int main(void) {
         is_drawing = true;
             ClearBackground(RAYWHITE);
             DrawTexture(grid_outline.texture, 0, 0, WHITE);
-	    
+
             // Snake body
             for (int i = 0; i < plr->snake_size; i++) {
                 DrawRectangle(plr->snake_body[i].x * opt->cell_size, plr->snake_body[i].y * opt->cell_size,
@@ -189,12 +189,15 @@ int main(void) {
             // Display debug data
             if (gs.display_debug_info) {
                 int fps = GetFPS();
-                DrawText(TextFormat("FPS: %i", fps), 10, 10, 20, GRAY);
-                DrawText(TextFormat("Snake size: %i", plr->snake_size), 10, 35, 20, GRAY);
-                DrawText("Press 'p' to pause", 10, 60, 20, GRAY);
+                DrawText(TextFormat("FPS: %i", fps), 10, 50, 20, GRAY);
+                DrawText(TextFormat("Snake size: %i", plr->snake_size), 10, 75, 20, GRAY);
+                DrawText("Press 'p' to pause", 10, 100, 20, GRAY);
             }
             else {
-                DrawText("Press F5 to display extra info", 10, 10, 20, GRAY);
+                char text[31] = "Press F5 to display extra info";
+                DrawText("Press F5 to display extra info",
+                    sc->width - MeasureText(text, 20) - 10,
+                    10, 20, GRAY);
             }
             
             // Display whether the game is paused
@@ -232,6 +235,7 @@ int main(void) {
                     grid_outline_render(&gs, &grid_outline);
                 }
             }
+            DrawText(TextFormat("Score: %i", plr->snake_size), 10, 10, 40, GRAY);
         EndDrawing();
         is_drawing = false;
     }
