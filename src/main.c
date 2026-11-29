@@ -68,26 +68,24 @@ int main(void) {
     SetTargetFPS(60);
 
     // Initializes buttons
-
     gui_button *b = malloc(3 * sizeof(gui_button));
-
     b[0] = (gui_button){
         generate_rectangle(*sc, 4, 3),
         GRAY,
         "change speed",
-        b0_job
+        change_speed
     };
     b[1] = (gui_button){
         generate_rectangle(*sc, 4, 2),
         GRAY,
         "change size",
-        b1_job
+        change_grid_size
     };
     b[2] = (gui_button){
         generate_rectangle(*sc, 4, 1.5f),
         GRAY,
         "restart",
-        b2_job
+        restart
     };
 
     // Makes texture for the square grid.
@@ -131,7 +129,7 @@ int main(void) {
                 || plr->head_pos.x >= opt->grid_width
                 || plr->head_pos.y >= opt->grid_height) {
                 printf("YOU WENT OUTSIDE THE BOUNDS, YOU DOOFUS!!!\n");
-                goto cleanup;  // Maybe just break?
+                restart(&gs);
             }
             
             // Check for collision with own body
@@ -145,7 +143,7 @@ int main(void) {
             
             if (ran_into_own_body) {
                 printf("YOU LOST!!! YOU RAN INTO YOURSELF! HOW UNFORTUNATE!\n");
-                goto cleanup;  // Maybe just break?
+                restart(&gs);
             }
 
             // Check if the snake head ate the apple and act accordingly
@@ -162,8 +160,7 @@ int main(void) {
 
                 if (plr->snake_size == opt->grid_height * opt->grid_width) {
                     printf("YAAAY YOU WON!!!! WIN SCREEN NOT IMPLEMENTED YET THOUGH!!! BUT GOOD JOB EITHER WAY!!!\n");
-                    printf("PS: If the game hadn't exited now, you would've been stuck in an infinite loop! YAAAAY!!!\n");
-                    goto cleanup;
+                    restart(&gs);
                 }
 
                 gs.apple_pos = (vec2i){-1, -1};
@@ -218,14 +215,6 @@ int main(void) {
                 }
                 if (is_pointed_at(b[1]) && IsMouseButtonPressed(MOUSE_BUTTON_LEFT)) {
                     b[1].do_job(&gs);
-
-                    vec2i *temp = realloc(plr->snake_body, opt->grid_height * opt->grid_width * sizeof(vec2i));
-                    if (temp == NULL) {
-                        free(temp);
-                        fprintf(stderr, "ERROR: realloc failed to allocate memory.\n");
-                        goto cleanup;
-                    }
-                    plr->snake_body = temp;
 
                     b[0].rectangle = generate_rectangle(*sc, 4, 3);
                     b[1].rectangle = generate_rectangle(*sc, 4, 2);

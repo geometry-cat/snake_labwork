@@ -51,20 +51,29 @@ void grid_outline_render(game_state *gs, RenderTexture2D *grid_outline) {
     EndTextureMode();
 }
 
-void b0_job(game_state *gs) {
+void change_speed(game_state *gs) {
     gs->options.time_per_move = 0.1f;
     gs->player.snake_timer.y = gs->options.time_per_move;
 }
 
-void b1_job(game_state *gs) {
+void change_grid_size(game_state *gs) {
     gs->options.grid_width++;
     gs->options.grid_height++;
     gs->screen_size.width += gs->options.cell_size;
     gs->screen_size.height += gs->options.cell_size;
     SetWindowSize(gs->screen_size.width, gs->screen_size.height);
+
+    vec2i *temp = realloc(gs->player.snake_body, gs->options.grid_height * gs->options.grid_width * sizeof(vec2i));
+    if (temp == NULL) {
+        free(temp);
+        fprintf(stderr, "ERROR: realloc failed to allocate memory.\n");
+        free(gs->move_buffer);
+        free(gs->player.snake_body);
+    }
+    gs->player.snake_body = temp;
 }
 
-void b2_job(game_state *gs) {
+void restart(game_state *gs) {
     memset(gs, 0, sizeof(game_state));
 
     gs->options.grid_width = 8;
