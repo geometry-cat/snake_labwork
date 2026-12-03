@@ -52,7 +52,7 @@ void grid_outline_render(game_state *gs, RenderTexture2D *grid_outline) {
 }
 
 void change_speed(game_state *gs) {
-    gs->options.time_per_move = 0.1f;
+    gs->options.time_per_move = 0.20f;
     gs->player.snake_timer.y = gs->options.time_per_move;
 }
 
@@ -74,6 +74,8 @@ void change_grid_size(game_state *gs) {
 }
 
 void restart(game_state *gs) {
+    int temp_highest_score =  gs->highest_score;
+
     memset(gs, 0, sizeof(game_state));
 
     gs->options.grid_width = 8;
@@ -104,6 +106,7 @@ void restart(game_state *gs) {
     gs->player.move_direction = (vec2i){0, 0};
     gs->player.prev_move_direction = (vec2i){0, 0};
 
+    gs->highest_score = temp_highest_score;
     gs->player.snake_size = 0;
     gs->options.time_per_move = 0.25f;
 
@@ -131,4 +134,6 @@ void restart(game_state *gs) {
 
     gs->apple_pos = (vec2i){-1, -1};
     gs->apple_pos = get_random_free_position_on_board(gs, gs->options.grid_width, gs->options.grid_height);
+
+    gs->win_state = 0;
 }

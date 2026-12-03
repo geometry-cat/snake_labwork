@@ -33,6 +33,17 @@ int main(void) {
 
     gs.paused = false;
     gs.display_debug_info = false;
+    gs.win_state = 0;
+
+    FILE *save = fopen("save.txt", "r");
+    if (save != NULL) {
+        fscanf(save, "%d", &gs.highest_score);
+        fclose(save);
+    }
+    else {
+        gs.highest_score = 0;
+    }
+
 
     plr->head_pos = get_random_position_on_board(opt->grid_width, opt->grid_height);
     plr->move_direction = (vec2i){0, 0};
@@ -92,15 +103,18 @@ int main(void) {
     RenderTexture2D grid_outline = {0};
     grid_outline_render(&gs, &grid_outline);
 
+    bool just_launched = true;
+    bool changed_size = false;
+
     // Main game loop
     while (!WindowShouldClose()) {
         float dt = GetFrameTime(); // delta time
-        
+
         // Handle input
         handle_input(&gs);
-	
+
         // Game logic (only ran if the player hasn't paused)
-        if (!gs.paused) {
+        if (!gs.paused && gs.win_state == 0 && !just_launched) {
             // Snek movement
             if (plr->snake_timer.x >= plr->snake_timer.y) {
                 perform_next_move(&gs);
@@ -118,6 +132,15 @@ int main(void) {
 
                 plr->snake_timer.x = 0.0f;
                 plr->prev_move_direction = plr->move_direction;
+
+                // Change player speed after reaching score 10.
+                if (plr->snake_size == 10) {
+                    if (!changed_size) {
+                        opt->time_per_move -= 0.05f;
+                        plr->snake_timer.y = opt->time_per_move;
+                        changed_size = true;
+                    }
+                }
             }
             else {
                 plr->snake_timer.x += dt;
@@ -129,7 +152,17 @@ int main(void) {
                 || plr->head_pos.x >= opt->grid_width
                 || plr->head_pos.y >= opt->grid_height) {
                 printf("YOU WENT OUTSIDE THE BOUNDS, YOU DOOFUS!!!\n");
-                restart(&gs);
+                gs.win_state = -1;
+
+                if (plr->snake_size > gs.highest_score) {
+                    gs.highest_score = plr->snake_size;
+                    save = fopen("save.txt", "w");
+                    if (save != NULL) {
+                        fprintf(save, "%d", gs.highest_score);
+                        fclose(save);
+                    }
+                }
+                changed_size = false;
             }
             
             // Check for collision with own body
@@ -143,11 +176,21 @@ int main(void) {
             
             if (ran_into_own_body) {
                 printf("YOU LOST!!! YOU RAN INTO YOURSELF! HOW UNFORTUNATE!\n");
-                restart(&gs);
+                gs.win_state = -1;
+
+                if (plr->snake_size > gs.highest_score) {
+                    gs.highest_score = plr->snake_size;
+                    save = fopen("save.txt", "w");
+                    if (save != NULL) {
+                        fprintf(save, "%d", gs.highest_score);
+                        fclose(save);
+                    }
+                }
+                changed_size = false;
             }
 
             // Check if the snake head ate the apple and act accordingly
-            if (vec2i_eq(plr->head_pos, gs.apple_pos)) {
+            if (vec2i_eq(plr->head_pos, gs.apple_pos) && gs.win_state == 0) {
                 if (plr->snake_size >= opt->grid_width * opt->grid_height) {
                     fprintf(stderr, "ERROR: Program tried to access the snake_body array out of bounds!\n");
                     goto cleanup;
@@ -160,14 +203,25 @@ int main(void) {
 
                 if (plr->snake_size == opt->grid_height * opt->grid_width) {
                     printf("YAAAY YOU WON!!!! WIN SCREEN NOT IMPLEMENTED YET THOUGH!!! BUT GOOD JOB EITHER WAY!!!\n");
-                    restart(&gs);
-                }
+                    gs.win_state = 1;
 
-                gs.apple_pos = (vec2i){-1, -1};
-                gs.apple_pos = get_random_free_position_on_board(&gs, opt->grid_width, opt->grid_height);
+                    if (plr->snake_size > gs.highest_score) {
+                        gs.highest_score = plr->snake_size;
+                        save = fopen("save.txt", "w");
+                        if (save != NULL) {
+                            fprintf(save, "%d", gs.highest_score);
+                            fclose(save);
+                        }
+                    }
+                    changed_size = false;
+                }
+                else {
+                    gs.apple_pos = (vec2i){-1, -1};
+                    gs.apple_pos = get_random_free_position_on_board(&gs, opt->grid_width, opt->grid_height);
+                }
             }
         }
-        
+
         // Draw graphics
         BeginDrawing();
         is_drawing = true;
@@ -189,9 +243,9 @@ int main(void) {
             // Display debug data
             if (gs.display_debug_info) {
                 int fps = GetFPS();
-                DrawText(TextFormat("FPS: %i", fps), 10, 50, 20, GRAY);
-                DrawText(TextFormat("Snake size: %i", plr->snake_size), 10, 75, 20, GRAY);
-                DrawText("Press 'p' to pause", 10, 100, 20, GRAY);
+                DrawText(TextFormat("FPS: %i", fps), 10, 75, 20, GRAY);
+                DrawText(TextFormat("Snake size: %i", plr->snake_size), 10, 100, 20, GRAY);
+                DrawText("Press 'p' to pause", 10, 125, 20, GRAY);
             }
             else {
                 char text[31] = "Press F5 to display extra info";
@@ -200,7 +254,7 @@ int main(void) {
                     10, 20, GRAY);
             }
             
-            // Display whether the game is paused
+            // Display the pause screen and options.
             if (gs.paused) {
                 int font_size = 140;
                 int text_width = MeasureText("PAUSED", font_size);
@@ -235,7 +289,58 @@ int main(void) {
                     grid_outline_render(&gs, &grid_outline);
                 }
             }
+
+            if (just_launched) {
+                int font_size1 = 140;
+                int font_size2 = 40;
+                int text_width1 = MeasureText("SNAKE", font_size1);
+                int text_width2 = MeasureText("WASD or arrow keys to move", font_size2);
+                DrawRectangle(0, 0, sc->width, sc->height, (Color){255,255,255,128});
+                DrawText("SNAKE",
+                         (sc->width - text_width1) / 2,
+                         (sc->height - font_size1) / 3,
+                         font_size1,
+                         BLACK);
+                DrawText("WASD or arrow keys to move",
+                         (sc->width - text_width2) / 2,
+                         (sc->height - font_size2) / 2,
+                         font_size2,
+                         BLACK);
+                if (GetKeyPressed()) {
+                    just_launched = false;
+                }
+            }
+
+            if (gs.win_state == -1) {
+                int font_size = 140;
+                int text_width = MeasureText("GAME OVER", font_size);
+                DrawRectangle(0, 0, sc->width, sc->height, (Color){255,255,255,128});
+                DrawText("GAME OVER",
+                         (sc->width - text_width) / 2,
+                         (sc->height - font_size) / 2,
+                         font_size,
+                         BLACK);
+                if (GetKeyPressed()) {
+                    restart(&gs);
+                }
+            }
+
+            if (gs.win_state == 1) {
+                int font_size = 140;
+                int text_width = MeasureText("YOU WIN", font_size);
+                DrawRectangle(0, 0, sc->width, sc->height, (Color){255,255,255,128});
+                DrawText("YOU WIN",
+                         (sc->width - text_width) / 2,
+                         (sc->height - font_size) / 2,
+                         font_size,
+                         BLACK);
+                if (GetKeyPressed()) {
+                    restart(&gs);
+                }
+            }
+
             DrawText(TextFormat("Score: %i", plr->snake_size), 10, 10, 40, GRAY);
+            DrawText(TextFormat("Highest score: %i", gs.highest_score), 10, 50, 20, GRAY);
         EndDrawing();
         is_drawing = false;
     }
