@@ -30,17 +30,21 @@ typedef struct {
 } screen_size;
 
 typedef struct {
-    bool paused;
-    bool display_debug_info;
-
-
-    // Maybe move these to a separate struct later on?
     vec2i head_pos;
     vec2i move_direction;
     vec2i prev_move_direction;
     Vector2 snake_timer;
     int snake_size;
     vec2i *snake_body;
+} player;
+
+typedef struct {
+    bool paused;
+    bool display_debug_info;
+
+    options options;
+    screen_size screen_size;
+    player player;
 
     vec2i apple_pos;
 
