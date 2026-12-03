@@ -33,6 +33,7 @@ int main(void) {
 
     gs.paused = false;
     gs.display_debug_info = false;
+    gs.win_state = 0;
 
     plr->head_pos = get_random_position_on_board(opt->grid_width, opt->grid_height);
     plr->move_direction = (vec2i){0, 0};
@@ -100,7 +101,7 @@ int main(void) {
         handle_input(&gs);
 	
         // Game logic (only ran if the player hasn't paused)
-        if (!gs.paused) {
+        if (!gs.paused && gs.win_state == 0) {
             // Snek movement
             if (plr->snake_timer.x >= plr->snake_timer.y) {
                 perform_next_move(&gs);
@@ -129,7 +130,7 @@ int main(void) {
                 || plr->head_pos.x >= opt->grid_width
                 || plr->head_pos.y >= opt->grid_height) {
                 printf("YOU WENT OUTSIDE THE BOUNDS, YOU DOOFUS!!!\n");
-                restart(&gs);
+                gs.win_state = -1;
             }
             
             // Check for collision with own body
@@ -143,11 +144,12 @@ int main(void) {
             
             if (ran_into_own_body) {
                 printf("YOU LOST!!! YOU RAN INTO YOURSELF! HOW UNFORTUNATE!\n");
-                restart(&gs);
+                gs.win_state = -1;
+
             }
 
             // Check if the snake head ate the apple and act accordingly
-            if (vec2i_eq(plr->head_pos, gs.apple_pos)) {
+            if (vec2i_eq(plr->head_pos, gs.apple_pos) && gs.win_state == 0) {
                 if (plr->snake_size >= opt->grid_width * opt->grid_height) {
                     fprintf(stderr, "ERROR: Program tried to access the snake_body array out of bounds!\n");
                     goto cleanup;
@@ -160,14 +162,15 @@ int main(void) {
 
                 if (plr->snake_size == opt->grid_height * opt->grid_width) {
                     printf("YAAAY YOU WON!!!! WIN SCREEN NOT IMPLEMENTED YET THOUGH!!! BUT GOOD JOB EITHER WAY!!!\n");
-                    restart(&gs);
+                    gs.win_state = 1;
                 }
-
-                gs.apple_pos = (vec2i){-1, -1};
-                gs.apple_pos = get_random_free_position_on_board(&gs, opt->grid_width, opt->grid_height);
+                else {
+                    gs.apple_pos = (vec2i){-1, -1};
+                    gs.apple_pos = get_random_free_position_on_board(&gs, opt->grid_width, opt->grid_height);
+                }
             }
         }
-        
+
         // Draw graphics
         BeginDrawing();
         is_drawing = true;
@@ -235,6 +238,35 @@ int main(void) {
                     grid_outline_render(&gs, &grid_outline);
                 }
             }
+
+            if (gs.win_state == -1) {
+                int font_size = 140;
+                int text_width = MeasureText("GAME OVER", font_size);
+                DrawRectangle(0, 0, sc->width, sc->height, (Color){255,255,255,128});
+                DrawText("GAME OVER",
+                         (sc->width - text_width) / 2,
+                         (sc->height - font_size) / 2,
+                         font_size,
+                         BLACK);
+                if (GetKeyPressed()) {
+                    restart(&gs);
+                }
+            }
+
+            if (gs.win_state == 1) {
+                int font_size = 140;
+                int text_width = MeasureText("YOU WIN", font_size);
+                DrawRectangle(0, 0, sc->width, sc->height, (Color){255,255,255,128});
+                DrawText("YOU WIN",
+                         (sc->width - text_width) / 2,
+                         (sc->height - font_size) / 2,
+                         font_size,
+                         BLACK);
+                if (GetKeyPressed()) {
+                    restart(&gs);
+                }
+            }
+
             DrawText(TextFormat("Score: %i", plr->snake_size), 10, 10, 40, GRAY);
         EndDrawing();
         is_drawing = false;

@@ -131,4 +131,6 @@ void restart(game_state *gs) {
 
     gs->apple_pos = (vec2i){-1, -1};
     gs->apple_pos = get_random_free_position_on_board(gs, gs->options.grid_width, gs->options.grid_height);
+
+    gs->win_state = 0;
 }

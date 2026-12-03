@@ -41,6 +41,7 @@ typedef struct {
 typedef struct {
     bool paused;
     bool display_debug_info;
+    int win_state;
 
     options options;
     screen_size screen_size;
