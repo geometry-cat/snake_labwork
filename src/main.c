@@ -35,6 +35,16 @@ int main(void) {
     gs.display_debug_info = false;
     gs.win_state = 0;
 
+    FILE *save = fopen("save.txt", "r");
+    if (save != NULL) {
+        fscanf(save, "%d", &gs.highest_score);
+        fclose(save);
+    }
+    else {
+        gs.highest_score = 0;
+    }
+
+
     plr->head_pos = get_random_position_on_board(opt->grid_width, opt->grid_height);
     plr->move_direction = (vec2i){0, 0};
     plr->prev_move_direction = (vec2i){0, 0};
@@ -131,6 +141,15 @@ int main(void) {
                 || plr->head_pos.y >= opt->grid_height) {
                 printf("YOU WENT OUTSIDE THE BOUNDS, YOU DOOFUS!!!\n");
                 gs.win_state = -1;
+
+                if (plr->snake_size > gs.highest_score) {
+                    gs.highest_score = plr->snake_size;
+                    save = fopen("save.txt", "w");
+                    if (save != NULL) {
+                        fprintf(save, "%d", gs.highest_score);
+                        fclose(save);
+                    }
+                }
             }
             
             // Check for collision with own body
@@ -146,6 +165,14 @@ int main(void) {
                 printf("YOU LOST!!! YOU RAN INTO YOURSELF! HOW UNFORTUNATE!\n");
                 gs.win_state = -1;
 
+                if (plr->snake_size > gs.highest_score) {
+                    gs.highest_score = plr->snake_size;
+                    save = fopen("save.txt", "w");
+                    if (save != NULL) {
+                        fprintf(save, "%d", gs.highest_score);
+                        fclose(save);
+                    }
+                }
             }
 
             // Check if the snake head ate the apple and act accordingly
@@ -163,6 +190,15 @@ int main(void) {
                 if (plr->snake_size == opt->grid_height * opt->grid_width) {
                     printf("YAAAY YOU WON!!!! WIN SCREEN NOT IMPLEMENTED YET THOUGH!!! BUT GOOD JOB EITHER WAY!!!\n");
                     gs.win_state = 1;
+
+                    if (plr->snake_size > gs.highest_score) {
+                        gs.highest_score = plr->snake_size;
+                        save = fopen("save.txt", "w");
+                        if (save != NULL) {
+                            fprintf(save, "%d", gs.highest_score);
+                            fclose(save);
+                        }
+                    }
                 }
                 else {
                     gs.apple_pos = (vec2i){-1, -1};
@@ -192,9 +228,9 @@ int main(void) {
             // Display debug data
             if (gs.display_debug_info) {
                 int fps = GetFPS();
-                DrawText(TextFormat("FPS: %i", fps), 10, 50, 20, GRAY);
-                DrawText(TextFormat("Snake size: %i", plr->snake_size), 10, 75, 20, GRAY);
-                DrawText("Press 'p' to pause", 10, 100, 20, GRAY);
+                DrawText(TextFormat("FPS: %i", fps), 10, 75, 20, GRAY);
+                DrawText(TextFormat("Snake size: %i", plr->snake_size), 10, 100, 20, GRAY);
+                DrawText("Press 'p' to pause", 10, 125, 20, GRAY);
             }
             else {
                 char text[31] = "Press F5 to display extra info";
@@ -268,6 +304,7 @@ int main(void) {
             }
 
             DrawText(TextFormat("Score: %i", plr->snake_size), 10, 10, 40, GRAY);
+            DrawText(TextFormat("Highest score: %i", gs.highest_score), 10, 50, 20, GRAY);
         EndDrawing();
         is_drawing = false;
     }

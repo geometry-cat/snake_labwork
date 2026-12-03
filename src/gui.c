@@ -74,6 +74,8 @@ void change_grid_size(game_state *gs) {
 }
 
 void restart(game_state *gs) {
+    int temp_highest_score =  gs->highest_score;
+
     memset(gs, 0, sizeof(game_state));
 
     gs->options.grid_width = 8;
@@ -104,6 +106,7 @@ void restart(game_state *gs) {
     gs->player.move_direction = (vec2i){0, 0};
     gs->player.prev_move_direction = (vec2i){0, 0};
 
+    gs->highest_score = temp_highest_score;
     gs->player.snake_size = 0;
     gs->options.time_per_move = 0.25f;
 
