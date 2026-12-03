@@ -24,17 +24,19 @@ void handle_input(game_state *gs) {
         gs->display_debug_info = !gs->display_debug_info; // same idea here
     }
 
-    if (IsKeyPressed(KEY_W) || IsKeyPressed(KEY_UP)) {
-        add_move_to_buffer(gs, UP);
-    }
-    else if (IsKeyPressed(KEY_S) || IsKeyPressed(KEY_DOWN)) {
-        add_move_to_buffer(gs, DOWN);
-    }
-    else if (IsKeyPressed(KEY_A) || IsKeyPressed(KEY_LEFT)) {
-        add_move_to_buffer(gs, LEFT);
-    }
-    else if (IsKeyPressed(KEY_D) || IsKeyPressed(KEY_RIGHT)) {
-        add_move_to_buffer(gs, RIGHT);
+    if (!gs->paused) {
+        if (IsKeyPressed(KEY_W) || IsKeyPressed(KEY_UP)) {
+            add_move_to_buffer(gs, UP);
+        }
+        else if (IsKeyPressed(KEY_S) || IsKeyPressed(KEY_DOWN)) {
+            add_move_to_buffer(gs, DOWN);
+        }
+        else if (IsKeyPressed(KEY_A) || IsKeyPressed(KEY_LEFT)) {
+            add_move_to_buffer(gs, LEFT);
+        }
+        else if (IsKeyPressed(KEY_D) || IsKeyPressed(KEY_RIGHT)) {
+            add_move_to_buffer(gs, RIGHT);
+        }
     }
 }
 

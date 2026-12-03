@@ -52,7 +52,7 @@ void grid_outline_render(game_state *gs, RenderTexture2D *grid_outline) {
 }
 
 void change_speed(game_state *gs) {
-    gs->options.time_per_move = 0.1f;
+    gs->options.time_per_move = 0.20f;
     gs->player.snake_timer.y = gs->options.time_per_move;
 }
 
