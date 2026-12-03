@@ -37,7 +37,9 @@ int main(void) {
 
     FILE *save = fopen("save.txt", "r");
     if (save != NULL) {
-        fscanf(save, "%d", &gs.highest_score);
+        if (fscanf(save, "%d", &gs.highest_score) == EOF || gs.highest_score < 0) {
+            gs.highest_score = 0;
+        }
         fclose(save);
     }
     else {
