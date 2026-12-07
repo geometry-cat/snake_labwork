@@ -61,6 +61,8 @@ int main(void) {
     gs.move_buffer_cap = 16;
     gs.move_buffer = NULL;
 
+    gui_button *b = NULL;
+
     // Allocate size for the maximum possible amount of segments
     plr->snake_body = malloc(opt->grid_height * opt->grid_width * sizeof(vec2i));
     if (plr->snake_body == NULL) {
@@ -81,7 +83,11 @@ int main(void) {
     SetTargetFPS(60);
 
     // Initializes buttons
-    gui_button *b = malloc(3 * sizeof(gui_button));
+    b = malloc(3 * sizeof(gui_button));
+    if (b == NULL) {
+        fprintf(stderr, "ERROR: Couldn't allocate memory for the button array!\n");
+        goto cleanup;
+    }
     b[0] = (gui_button){
         generate_rectangle(*sc, 4, 3),
         GRAY,
@@ -270,10 +276,14 @@ int main(void) {
                 draw_button(b[1]);
                 draw_button(b[2]);
                 if (is_pointed_at(b[0]) && IsMouseButtonPressed(MOUSE_BUTTON_LEFT)) {
-                    b[0].do_job(&gs);
+                    if (b[0].do_job(&gs)) {
+                        goto cleanup;
+                    }
                 }
                 if (is_pointed_at(b[1]) && IsMouseButtonPressed(MOUSE_BUTTON_LEFT)) {
-                    b[1].do_job(&gs);
+                    if (b[1].do_job(&gs)) {
+                        goto cleanup;
+                    }
 
                     b[0].rectangle = generate_rectangle(*sc, 4, 3);
                     b[1].rectangle = generate_rectangle(*sc, 4, 2);
@@ -282,7 +292,9 @@ int main(void) {
                     grid_outline_render(&gs, &grid_outline);
                 }
                 if (is_pointed_at(b[2]) && IsMouseButtonPressed(MOUSE_BUTTON_LEFT)) {
-                    b[2].do_job(&gs);
+                    if (b[2].do_job(&gs)) {
+                        goto cleanup;
+                    }
 
                     b[0].rectangle = generate_rectangle(*sc, 4, 3);
                     b[1].rectangle = generate_rectangle(*sc, 4, 2);
@@ -322,8 +334,8 @@ int main(void) {
                          (sc->height - font_size) / 2,
                          font_size,
                          BLACK);
-                if (GetKeyPressed()) {
-                    restart(&gs);
+                if (GetKeyPressed() && restart(&gs)) {
+                    goto cleanup;
                 }
             }
 
@@ -336,8 +348,8 @@ int main(void) {
                          (sc->height - font_size) / 2,
                          font_size,
                          BLACK);
-                if (GetKeyPressed()) {
-                    restart(&gs);
+                if (GetKeyPressed() && restart(&gs)) {
+                    goto cleanup;
                 }
             }
 
@@ -350,6 +362,7 @@ int main(void) {
 cleanup:
     assert(!is_drawing);
 
+    free(b);
     free(gs.move_buffer);
     free(plr->snake_body);
 

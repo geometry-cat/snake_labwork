@@ -8,7 +8,7 @@ typedef struct {
     Rectangle rectangle;
     Color color;
     char *text;
-    void (*do_job)(game_state*);
+    int (*do_job)(game_state*);
 } gui_button;
 
 Rectangle generate_rectangle(screen_size sc, float x_ratio, float y_ratio);
@@ -17,8 +17,8 @@ bool is_pointed_at(gui_button btn);
 
 void grid_outline_render(game_state *gs, RenderTexture2D *grid_outline);
 
-void change_speed(game_state *gs);
-void change_grid_size(game_state *gs);
-void restart(game_state *gs);
+int change_speed(game_state *gs);
+int change_grid_size(game_state *gs);
+int restart(game_state *gs);
 
 #endif
