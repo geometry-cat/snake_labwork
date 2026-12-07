@@ -67,14 +67,10 @@ int change_grid_size(game_state *gs) {
 
     vec2i *temp = realloc(gs->player.snake_body, gs->options.grid_height * gs->options.grid_width * sizeof(vec2i));
     if (temp == NULL) {
-        free(temp);
         fprintf(stderr, "ERROR: realloc failed to allocate memory.\n");
-        free(gs->move_buffer);
-        free(gs->player.snake_body);
+        return 1;
     }
-    else {
-        gs->player.snake_body = temp;
-    }
+    gs->player.snake_body = temp;
 
     return 0;
 }
