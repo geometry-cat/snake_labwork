@@ -3,8 +3,8 @@
 
 ## Dependencies
 
-- **Linux**: gcc, cmake
-- **Windows**: MSVC (Visual Studio), cmake
+- **Linux**: gcc, cmake, git
+- **Windows**: MSVC (Visual Studio), cmake, git
 
 ## How to build
 
@@ -19,7 +19,7 @@ git clone https://github.com/geometry-cat/snake_labwork.git
 
 ### 2. Use cmake:
 
-Install CMake if you don't have it and run the following commands in the folder you get after cloning this repo
+Run the following commands in the folder you get after cloning this repo
 
 ```Shell
 cmake -S . -B build
