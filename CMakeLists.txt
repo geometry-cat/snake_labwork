@@ -13,6 +13,7 @@ FetchContent_MakeAvailable(raylib)
 
 # Add warnings as errors and extra warnings so that we can spend less time debugging
 if(MSVC)
+    add_compile_definitions(_CRT_SECURE_NO_WARNINGS)  # So that MSVC doesn't want us to use non cross platform functions
     add_compile_options("/W4" "/WX")
 else()
     add_compile_options("-Wall" "-Wextra" "-Werror")

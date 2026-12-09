@@ -45,6 +45,9 @@ int main(void) {
     else {
         gs.highest_score = 0;
     }
+    
+    
+    RenderTexture2D grid_outline = {0};
 
 
     plr->head_pos = get_random_position_on_board(opt->grid_width, opt->grid_height);
@@ -108,7 +111,6 @@ int main(void) {
     };
 
     // Makes texture for the square grid.
-    RenderTexture2D grid_outline = {0};
     grid_outline_render(&gs, &grid_outline);
 
     bool just_launched = true;
@@ -123,9 +125,22 @@ int main(void) {
 
         // Game logic (only ran if the player hasn't paused)
         if (!gs.paused && gs.win_state == 0 && !just_launched) {
+            bool ran_into_own_body = false;
+
             // Snek movement
             if (plr->snake_timer.x >= plr->snake_timer.y) {
                 perform_next_move(&gs);
+
+                vec2i next_head_pos = plr->head_pos;
+                next_head_pos.x += plr->move_direction.x;
+                next_head_pos.y += plr->move_direction.y;
+
+                // Check for collision with own body
+                for (int i = 1; i < plr->snake_size; i++) {
+                    if (vec2i_eq(plr->snake_body[i], next_head_pos)) {
+                        ran_into_own_body = true;
+                    }
+                }
 
                 // Move the body with the head of the snake
                 for (int i = 1; i < plr->snake_size; i++) {
@@ -135,8 +150,7 @@ int main(void) {
                     plr->snake_body[plr->snake_size-1] = plr->head_pos;
                 }
 
-                plr->head_pos.x += plr->move_direction.x;
-                plr->head_pos.y += plr->move_direction.y;
+                plr->head_pos = next_head_pos;
 
                 plr->snake_timer.x = 0.0f;
                 plr->prev_move_direction = plr->move_direction;
@@ -171,15 +185,6 @@ int main(void) {
                     }
                 }
                 changed_size = false;
-            }
-            
-            // Check for collision with own body
-
-            bool ran_into_own_body = false;
-            for (int i = 1; i < plr->snake_size; i++) {
-                if (vec2i_eq(plr->snake_body[i], plr->head_pos)) {
-                    ran_into_own_body = true;
-                }
             }
             
             if (ran_into_own_body) {
