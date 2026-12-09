@@ -41,7 +41,9 @@ Tested to work on Windows and Linux (Arch Linux).
 | `s / down arrow` | Moves the snake down on the next turn |
 | `a / left arrow` | Moves the snake left on the next turn |
 | `d / right arrow` | Moves the snake right on the next turn |
-| `Escape` | quits the game |
+| `p` | Opens up the pause menu |
+| `F5` | Opens up the debug menu |
+| `Escape` | Quits the game |
 
 
 ## Testing
