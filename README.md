@@ -35,8 +35,12 @@ Tested to work on Windows and Linux (Arch Linux).
 
 ## Controls
 
-| --- | --- |
-| `w/s/a/d` | Up/down/left/right respectively (Arrow keys also work) |
+| Keys | Action |
+| :---: | :--- |
+| `w / up arrow` | Moves the snake up on the next turn |
+| `s / down arrow` | Moves the snake down on the next turn |
+| `a / left arrow` | Moves the snake left on the next turn |
+| `d / right arrow` | Moves the snake right on the next turn |
 | `Escape` | quits the game |
 
 
