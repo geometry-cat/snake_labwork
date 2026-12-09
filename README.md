@@ -3,8 +3,8 @@
 
 ## Dependencies
 
-Raylib (handled by CMake, compiled from source)
-
+- **Linux**: gcc, cmake
+- **Windows**: MSVC (Visual Studio), cmake
 
 ## How to build
 
@@ -64,3 +64,11 @@ All build types on all tested compilers have maximum warning settings and treat 
 - [x] Use a nearly full board to verify food placement and the full-board win condition.
 - [x] Pause, resume, lose, and restart; confirm that the score, length, and speed reset.
 - [x] Start with no high-score file, save a new record, restart the program, and test malformed file contents.
+
+### Contribution Table
+
+| Team Member | Contributions |
+|---|---|
+| **Artiom Poleacov (geometry-cat)** | Project initialization and structure; grid implementation; game state and player data structures; input handling and modularization; GUI and button system; pause menu; grid resizing and rendering; score display; restart functionality; start, win and game-over screens; difficulty progression; persistent high-score system; save-file error handling. |
+| **Oleg Ratsa (Tealgaro)** | Snake movement and rendering; snake body implementation and growth; food generation and eating mechanics; movement input buffering; pause and debug functionality; collision handling; memory management and allocation error handling; resource cleanup; AddressSanitizer integration; MSVC build fixes; README documentation and testing checklist. |
+
