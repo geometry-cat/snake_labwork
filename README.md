@@ -19,7 +19,7 @@ git clone https://github.com/geometry-cat/snake_labwork.git
 
 ### 2. Use cmake:
 
-Install CMake if you haven't and run the following commands in the folder you get after cloning
+Install CMake if you don't have it and run the following commands in the folder you get after cloning this repo
 
 ```Shell
 cmake -S . -B build
@@ -47,4 +47,5 @@ Tested to work on Windows and Linux (Arch Linux).
 ## Testing
 
 The debug build on linux enables address sanitizer to look for memory leaks
+
 All build types on all tested compilers have maximum warning settings and treat warnings as errors.
