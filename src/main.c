@@ -45,6 +45,9 @@ int main(void) {
     else {
         gs.highest_score = 0;
     }
+    
+    
+    RenderTexture2D grid_outline = {0};
 
 
     plr->head_pos = get_random_position_on_board(opt->grid_width, opt->grid_height);
@@ -108,7 +111,6 @@ int main(void) {
     };
 
     // Makes texture for the square grid.
-    RenderTexture2D grid_outline = {0};
     grid_outline_render(&gs, &grid_outline);
 
     bool just_launched = true;
