@@ -51,3 +51,16 @@ Tested to work on Windows and Linux (Arch Linux).
 The debug build on linux enables address sanitizer to look for memory leaks
 
 All build types on all tested compilers have maximum warning settings and treat warnings as errors.
+
+
+## Test checklist
+
+- [x] Try opposite direction keys and rapid turns between two ticks.
+- [x] Grow the snake past its initial capacity to trigger realloc; verify no segment is lost or corrupted.
+- [x] Run the game under a memory checker through several restarts and confirm there are no leaks or invalid accesses.
+- [x] Eat several foods and verify that the body stays ordered and grows once per food.
+- [x] Hit every wall and deliberately collide with the body.
+- [x] Test entering a tail cell that is being vacated.
+- [x] Use a nearly full board to verify food placement and the full-board win condition.
+- [x] Pause, resume, lose, and restart; confirm that the score, length, and speed reset.
+- [x] Start with no high-score file, save a new record, restart the program, and test malformed file contents.
